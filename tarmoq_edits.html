@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tarmoq loyihachi</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef3f6;--sf:#fff;--tx:#14262e;--mu:#58707b;--ac:#0b6e72;--ac2:#c8741a;--bd:#cbd8de;--code:#10222a;--codetx:#c9f0e6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1f;--sf:#162830;--tx:#e3eef2;--mu:#8fa8b2;--ac:#3cc3c0;--ac2:#e9a24f;--bd:#2a4450;--code:#08131a;--codetx:#c9f0e6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a1f;--sf:#162830;--tx:#e3eef2;--mu:#8fa8b2;--ac:#3cc3c0;--ac2:#e9a24f;--bd:#2a4450;--code:#08131a;--codetx:#c9f0e6;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+header{background:var(--ac);color:#fff;padding:22px 20px}
+header h1{margin:0 0 4px;font:700 1.5rem/1.2 Georgia,serif}
+header p{margin:0;opacity:.9;max-width:70ch}
+main{max-width:1000px;margin:0 auto;padding:16px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+nav button{border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:9px 14px;border-radius:8px;font:inherit;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 10px;font:700 1.15rem Georgia,serif}
+.row{display:grid;grid-template-columns:1fr 110px 40px;gap:8px;margin-bottom:8px}
+input{width:100%;padding:9px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.x{border:1px solid var(--bd);background:none;color:var(--mu);border-radius:6px;cursor:pointer}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border-bottom:1px solid var(--bd);padding:7px 8px;text-align:left;white-space:nowrap}
+th{background:var(--bg)}
+pre{background:var(--code);color:var(--codetx);padding:14px;border-radius:8px;overflow-x:auto;font:13px/1.5 Consolas,monospace;margin:8px 0 0;max-height:420px}
+.err{color:#b3261e;font-weight:600}
+.hint{color:var(--mu);font-size:.9rem;margin:6px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.grid2{grid-template-columns:1fr}}
+.pp td:first-child{font-weight:700;width:32%;white-space:normal}.pp td{white-space:normal}
+.sum td{font-weight:700;color:var(--ac2)}
+svg text{fill:var(--tx);font:12px "Segoe UI",sans-serif}
+</style></head><body>
+<header><h1>Tarmoq loyihachi</h1><p>Bo‘limlar va kompyuterlar sonini kiriting. Dastur IP manzillarni taqsimlaydi, tarmoq sxemasini chizadi va Cisco qurilmalari uchun tayyor sozlamalarni yozib beradi.</p></header>
+<main>
+<nav role="tablist" id="tabs"></nav>
+<section id="p0">
+<div class="card"><h2>1. Boshlang‘ich ma’lumotlar</h2>
+<label>Umumiy tarmoq (masalan 192.168.0.0/16)<input id="base" value="192.168.0.0/16"></label>
+<p class="hint">Bo‘lim nomi va unda nechta kompyuter (qurilma) borligini yozing. Jadvalni yangilash shart emas, qo‘shimcha qator qo‘shishingiz mumkin.</p>
+<div id="rows" style="margin-top:10px"></div>
+<button class="btn alt" id="add">+ Bo‘lim qo‘shish</button>
+<button class="btn" id="go">Hisoblash</button>
+<p id="msg" class="err" role="alert"></p></div>
+</section>
+<section id="p1" hidden><div class="card"><h2>IP manzillar rejasi</h2><div class="scroll" id="plan"></div><p class="hint">Tarmoqlar kattadan kichikka qarab joylashtiriladi (VLSM): manzillar isrof bo‘lmaydi. Birinchi manzil shlyuz sifatida band qilinadi.</p></div></section>
+<section id="p2" hidden><div class="card"><h2>Tarmoq sxemasi</h2><div class="scroll" id="svg"></div><button class="btn alt" id="dl">Sxemani SVG qilib yuklab olish</button></div></section>
+<section id="p3" hidden>
+<div class="card"><h2>Router sozlamalari</h2><button class="btn alt" data-c="cr">Nusxalash</button><pre id="cr"></pre><p class="hint">Router bitta kabel orqali switchga ulanadi va har bir bo‘limga alohida VLAN beradi.</p></div>
+<div class="card"><h2>Switch sozlamalari</h2><button class="btn alt" data-c="cs">Nusxalash</button><pre id="cs"></pre></div>
+<div class="card"><h2>Packet Tracer uchun skript</h2><button class="btn alt" data-c="cp">Nusxalash</button><pre id="cp"></pre><p class="hint">Packet Tracer’da Extensions → Builder Code Editor oynasiga qo‘yib ishga tushiring. Qurilma va port nomlari versiyaga qarab farq qilishi mumkin.</p></div>
+</section>
+<section id="p4" hidden>
+<div class="card"><h2>Loyiha pasporti</h2><div class="scroll"><table class="pp">
+<tr><td>Loyiha nomi</td><td>Kompyuter tarmog‘ini avtomatik rejalashtirish va sozlash tizimi</td></tr>
+<tr><td>Ijrochi tashkilot</td><td>Ijrochi tashkilot nomini yozing</td></tr>
+<tr><td>Mavjud muammo</td><td>Maktab, kollej, universitet va kichik korxonalarda tarmoq IP manzillarni qo‘lda hisoblash va qurilmalarni sozlash orqali quriladi. Bu uzoq davom etadi, xatolarga olib keladi va mutaxassis talab qiladi.</td></tr>
+<tr><td>Muammoning yechimi</td><td>1) Foydalanuvchi bo‘limlar va kompyuterlar sonini kiritadi. 2) Dastur IP manzillarni VLSM usulida taqsimlaydi va sxemani chizadi. 3) Router, switch sozlamalari va Packet Tracer skripti avtomatik tayyorlanadi.</td></tr>
+<tr><td>Ajratiladigan mablag‘</td><td>150 mln so‘m</td></tr>
+<tr><td>Amalga oshirish muddati</td><td>25.12.2027</td></tr>
+<tr><td>Loyiha ishtirokchilari</td><td>Muallif F.I.Sh., lavozimi, telefon raqami</td></tr></table></div></div>
+<div class="grid2"><div class="card"><h2>Xarajatlar smetasi</h2><div class="scroll"><table>
+<tr><th>Xarajat turi</th><th>Ming so‘m</th><th>%</th></tr>
+<tr><td>1. Dasturiy vositani ishlab chiqish</td><td>50 000</td><td>33,3</td></tr>
+<tr><td>2. Server va hosting</td><td>30 000</td><td>20</td></tr>
+<tr><td>3. Sinov uchun tarmoq qurilmalari</td><td>40 000</td><td>26,7</td></tr>
+<tr><td>4. Qo‘llanma va o‘qitish</td><td>20 000</td><td>13,3</td></tr>
+<tr><td>5. Sinov va tahlil</td><td>10 000</td><td>6,7</td></tr>
+<tr><td>Qoplash muddati</td><td colspan="2">1 yil</td></tr>
+<tr class="sum"><td>Jami xarajatlar</td><td>150 000</td><td>100</td></tr></table></div></div>
+<div class="card"><h2>Kutilayotgan natijalar</h2><ul style="margin:0;padding-left:20px"><li>Tarmoq rejasini tuzish vaqtini 5–10 baravar qisqartirish</li><li>IP manzillardagi xatolarni deyarli yo‘qotish</li><li>Talabalar uchun tayyor laboratoriya vositasi</li><li>Kichik korxonalar uchun arzon tarmoq loyihalash xizmati</li></ul></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const names=["Bosh ofis","Buxgalteriya","Kompyuter xonasi","Kutubxona"],hosts=[10,25,60,30];
+const tabs=["Kiritish","IP reja","Sxema","Sozlamalar","Loyiha pasporti"];
+let data=null;
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("role","tab");b.onclick=()=>show(i);$("tabs").append(b)});
+function show(n){tabs.forEach((_,i)=>{$("p"+i).hidden=i!=n;$("tabs").children[i].setAttribute("aria-selected",i==n)})}
+function addRow(n="",h=""){const d=document.createElement("div");d.className="row";d.innerHTML='<input placeholder="Bo‘lim nomi" aria-label="Bo‘lim nomi"><input type="number" min="1" placeholder="Qurilmalar" aria-label="Qurilmalar soni"><button class="x" aria-label="O‘chirish">×</button>';d.children[0].value=n;d.children[1].value=h;d.children[2].onclick=()=>d.remove();$("rows").append(d)}
+names.forEach((n,i)=>addRow(n,hosts[i]));$("add").onclick=()=>addRow();
+const ip=n=>[Math.floor(n/16777216)%256,Math.floor(n/65536)%256,Math.floor(n/256)%256,n%256].join(".");
+const num=s=>s.split(".").reduce((a,b)=>a*256+ +b,0);
+function calc(){
+ const m=$("msg");m.textContent="";
+ const bm=$("base").value.trim().match(/^(\d+\.\d+\.\d+\.\d+)\/(\d+)$/);
+ if(!bm){m.textContent="Umumiy tarmoq noto‘g‘ri. Namuna: 192.168.0.0/16";return}
+ const bp=+bm[2],start=num(bm[1]),end=start+2**(32-bp);
+ let items=[...$("rows").children].map(r=>({n:r.children[0].value.trim(),h:+r.children[1].value})).filter(x=>x.n||x.h);
+ if(!items.length||items.some(x=>!x.n||!(x.h>0))){m.textContent="Har bir qatorda bo‘lim nomi va qurilmalar sonini yozing.";return}
+ items.sort((a,b)=>b.h-a.h);let cur=start;
+ items.forEach((x,i)=>{const bits=Math.max(2,Math.ceil(Math.log2(x.h+2)));x.size=2**bits;x.p=32-bits;cur=Math.ceil(cur/x.size)*x.size;x.net=cur;x.vlan=(i+1)*10;cur+=x.size});
+ if(cur>end){m.textContent="Bu tarmoqqa hammasi sig‘maydi. Kattaroq tarmoq yozing (masalan /16) yoki qurilmalar sonini kamaytiring.";return}
+ items.forEach(x=>{x.mask=ip(4294967296-x.size);x.gw=ip(x.net+1);x.range=ip(x.net+2)+" – "+ip(x.net+x.size-2);x.cap=x.size-3;x.nets=ip(x.net)});
+ data=items;render();show(1)}
+function render(){
+ $("plan").innerHTML="<table><tr><th>VLAN</th><th>Bo‘lim</th><th>Tarmoq</th><th>Maska</th><th>Shlyuz</th><th>Kompyuterlar diapazoni</th><th>Sig‘im</th><th>Kerak</th></tr>"+data.map(x=>`<tr><td>${x.vlan}</td><td>${x.n}</td><td>${x.nets}/${x.p}</td><td>${x.mask}</td><td>${x.gw}</td><td>${x.range}</td><td>${x.cap}</td><td>${x.h}</td></tr>`).join("")+"</table>";
+ const W=Math.max(640,data.length*150),cx=W/2;
+ let s=`<svg id="sv" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 330" width="${W}" height="330" role="img" aria-label="Tarmoq sxemasi"><rect width="${W}" height="330" fill="none"/>`;
+ s+=`<line x1="${cx}" y1="62" x2="${cx}" y2="140" stroke="#c8741a" stroke-width="3"/><rect x="${cx-55}" y="20" width="110" height="42" rx="8" fill="#c8741a"/><text x="${cx}" y="46" text-anchor="middle" style="fill:#fff;font-weight:700">Router R1</text>`;
+ s+=`<rect x="${cx-70}" y="140" width="140" height="40" rx="8" fill="#0b6e72"/><text x="${cx}" y="165" text-anchor="middle" style="fill:#fff;font-weight:700">Switch SW1</text>`;
+ data.forEach((x,i)=>{const px=(i+.5)*W/data.length;
+  s+=`<line x1="${cx}" y1="180" x2="${px}" y2="235" stroke="#58707b" stroke-width="2"/><rect x="${px-62}" y="235" width="124" height="74" rx="8" fill="none" stroke="#0b6e72" stroke-width="2"/><text x="${px}" y="256" text-anchor="middle" style="font-weight:700">${x.n}</text><text x="${px}" y="274" text-anchor="middle">VLAN ${x.vlan}</text><text x="${px}" y="292" text-anchor="middle">${x.nets}/${x.p}</text>`});
+ $("svg").firstChild&&($("svg").innerHTML="");$("svg").insertAdjacentHTML("afterbegin",s+"</svg>");
+ let r="enable\nconfigure terminal\nhostname R1\ninterface GigabitEthernet0/0\n no shutdown\n exit\n";
+ data.forEach(x=>{r+=`interface GigabitEthernet0/0.${x.vlan}\n description ${x.n}\n encapsulation dot1Q ${x.vlan}\n ip address ${x.gw} ${x.mask}\n exit\nip dhcp excluded-address ${x.gw}\nip dhcp pool ${x.n.replace(/\s+/g,"_")}\n network ${x.nets} ${x.mask}\n default-router ${x.gw}\n dns-server 8.8.8.8\n exit\n`});
+ $("cr").textContent=r+"end\nwrite memory";
+ let w="enable\nconfigure terminal\nhostname SW1\n";
+ data.forEach(x=>w+=`vlan ${x.vlan}\n name ${x.n.replace(/\s+/g,"_")}\n exit\n`);
+ w+="interface GigabitEthernet0/1\n switchport mode trunk\n exit\n";
+ data.forEach((x,i)=>w+=`interface FastEthernet0/${i+2}\n switchport mode access\n switchport access vlan ${x.vlan}\n exit\n`);
+ $("cs").textContent=w+"end\nwrite memory";
+ let p=`addDevice("R1","2911",300,60);\naddDevice("SW1","2960-24TT",300,200);\naddLink("R1","GigabitEthernet0/0","SW1","GigabitEthernet0/1","straight");\n`;
+ data.forEach((x,i)=>{const nm="PC"+(i+1);p+=`addDevice("${nm}","PC",${100+i*150},340);\naddLink("SW1","FastEthernet0/${i+2}","${nm}","FastEthernet0","straight");\n`});
+ $("cp").textContent=p}
+$("go").onclick=calc;
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText($(b.dataset.c).textContent);b.textContent="Nusxalandi"}catch(e){const r=document.createRange();r.selectNodeContents($(b.dataset.c));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="Belgilandi, Ctrl+C bosing"}setTimeout(()=>b.textContent="Nusxalash",2000)});
+$("dl").onclick=()=>{const u=URL.createObjectURL(new Blob([$("sv").outerHTML],{type:"image/svg+xml"}));const a=document.createElement("a");a.href=u;a.download="tarmoq-sxemasi.svg";a.click()};
+show(0);calc();show(0);
+</script></body></html>
